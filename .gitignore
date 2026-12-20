@@ -1,0 +1,17 @@
+# Build artifacts
+build/
+*.o
+*.out
+
+# Large datasets & results
+data/raw/
+data/processed/*.bin
+results/*.csv
+results/*.tsv
+results/*.png
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
