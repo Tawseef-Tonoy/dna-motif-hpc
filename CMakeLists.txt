@@ -34,9 +34,9 @@ target_include_directories(motif_common INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/sr
 add_executable(scan_seq src/cpu/scan_seq.cpp)
 target_link_libraries(scan_seq PRIVATE motif_common)
 
-# Phase 2+: OpenMP CPU scanner (Step 4 — uncomment when implemented)
-# add_executable(scan_omp src/cpu/scan_omp.cpp)
-# target_link_libraries(scan_omp PRIVATE motif_common OpenMP::OpenMP_CXX)
+# Phase 2+: OpenMP CPU scanner (Step 4)
+add_executable(scan_omp src/cpu/scan_omp.cpp)
+target_link_libraries(scan_omp PRIVATE motif_common OpenMP::OpenMP_CXX)
 
 # Phase 2+ & 3: CUDA and Hybrid targets (enabled automatically on GPU machines)
 if(CMAKE_CUDA_COMPILER)

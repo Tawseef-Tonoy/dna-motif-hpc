@@ -30,8 +30,15 @@ python3 scripts/preprocess.py --synthetic --dna-len 100000 --num-motifs 20 --out
 # 3. Run the sequential reference scanner
 ./build/scan_seq data/processed/dna.bin data/processed/pwms.bin --out results/hits_seq.tsv
 
-# 4. Verify correctness
+# 4. Run the multithreaded OpenMP CPU scanner (Step 4)
+./build/scan_omp data/processed/dna.bin data/processed/pwms.bin --threads 8 --chunk-size 32768 --out results/hits_omp.tsv
+
+# 5. Verify correctness
 python3 tests/verify_hits.py data/processed/dna.bin data/processed/pwms.bin results/hits_seq.tsv
+python3 tests/test_omp.py
+
+# 6. Benchmark OpenMP thread scaling (outputs results/omp_scaling.csv and results/omp_scaling.png)
+python3 benchmarks/bench_omp_scaling.py
 ```
 
 ## 2-Person Team Workflow
