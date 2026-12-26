@@ -9,7 +9,11 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native")
+if(MSVC)
+    set(CMAKE_CXX_FLAGS_RELEASE "/O2 /DNDEBUG")
+else()
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native")
+endif()
 
 # Find OpenMP for multithreaded CPU scanning
 find_package(OpenMP REQUIRED)
@@ -40,6 +44,29 @@ target_link_libraries(scan_omp PRIVATE motif_common OpenMP::OpenMP_CXX)
 
 # Phase 2+ & 3: CUDA and Hybrid targets (enabled automatically on GPU machines)
 if(CMAKE_CUDA_COMPILER)
-    # add_executable(scan_gpu src/gpu/scan_gpu.cu)
-    # target_link_libraries(scan_gpu PRIVATE motif_common)
+    if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+        set(CMAKE_CUDA_ARCHITECTURES native)
+    endif()
+    add_executable(scan_gpu src/gpu/scan_gpu.cu)
+    target_link_libraries(scan_gpu PRIVATE motif_common)
+    if(MSVC)
+        target_compile_options(scan_gpu PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-allow-unsupported-compiler>)
+    endif()
+
+    # Phase 3: Heterogeneous CPU + GPU static & adaptive scanner
+    add_executable(scan_hybrid src/hybrid/scan_hybrid.cu)
+    target_link_libraries(scan_hybrid PRIVATE motif_common OpenMP::OpenMP_CXX)
+    target_include_directories(scan_hybrid PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/cpu
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/gpu
+    )
+    if(MSVC)
+        target_compile_options(scan_hybrid PRIVATE
+            $<$<COMPILE_LANGUAGE:CUDA>:-allow-unsupported-compiler -Xcompiler=/openmp>
+        )
+    else()
+        target_compile_options(scan_hybrid PRIVATE
+            $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=-fopenmp>
+        )
+    endif()
 endif()

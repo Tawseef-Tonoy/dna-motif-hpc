@@ -5,7 +5,8 @@ build/
 
 # Large datasets & results
 data/raw/
-data/processed/*.bin
+data/processed/
+data/bench/
 results/*.csv
 results/*.tsv
 results/*.png
